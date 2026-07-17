@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="de" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MD Agency — KI-Systeme & moderne Websites für lokale Unternehmen</title>
+  <meta name="description" content="MD Agency entwickelt KI-gestützte Automatisierungssysteme und moderne Websites für lokale Unternehmen in Deutschland.">
+  <link rel="icon" type="image/png" href="logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            base: { DEFAULT: '#101826', light: '#162033' },
+            accent: { DEFAULT: '#14B8A6', muted: 'rgba(20,184,166,0.55)' },
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: #101826; color: #D8DEE9; font-family: 'Inter', sans-serif; overflow-x: hidden; -webkit-font-smoothing: antialiased; }
+
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: 60vh;
+      background: radial-gradient(ellipse at 50% -10%, rgba(20,184,166,0.045) 0%, transparent 65%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.15em; color: rgba(20,184,166,0.75); }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity 0.7s cubic-bezier(0.25, 1, 0.5, 1), transform 0.7s cubic-bezier(0.25, 1, 0.5, 1);
+    }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    .card {
+      background: rgba(255,255,255,0.018);
+      border: 1px solid rgba(255,255,255,0.055);
+      border-radius: 14px;
+      transition: border-color 0.4s ease, transform 0.4s ease;
+    }
+    .card:hover {
+      border-color: rgba(255,255,255,0.12);
+      transform: translateY(-2px);
+    }
+
+    .btn-primary {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 13px 30px;
+      background: #14B8A6; color: #06251F;
+      border-radius: 10px; border: none;
+      font-family: 'Inter', sans-serif;
+      font-size: 14px; font-weight: 600;
+      cursor: pointer;
+      transition: background 0.3s ease;
+    }
+    .btn-primary:hover { background: #2DD4BF; }
+
+    .btn-ghost {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 13px 30px;
+      background: transparent; color: #D8DEE9;
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 10px;
+      font-family: 'Inter', sans-serif;
+      font-size: 14px; font-weight: 400;
+      cursor: pointer;
+      transition: border-color 0.3s ease, background 0.3s ease;
+    }
+    .btn-ghost:hover { border-color: rgba(255,255,255,0.2); background: rgba(255,255,255,0.03); }
+
+    .browser { background: #0C1220; border: 1px solid rgba(255,255,255,0.07); border-radius: 10px; overflow: hidden; }
+    .browser-bar { background: rgba(255,255,255,0.03); border-bottom: 1px solid rgba(255,255,255,0.05); padding: 10px 14px; display: flex; align-items: center; gap: 8px; }
+    .browser-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+    .browser-url { background: rgba(255,255,255,0.04); border-radius: 5px; padding: 5px 12px; font-size: 11px; color: rgba(255,255,255,0.2); flex: 1; margin-left: 6px; }
+
+    .chat { background: #111B2E; border: 1px solid rgba(20,184,166,0.2); border-radius: 12px; overflow: hidden; }
+
+    .nav-link { position: relative; }
+    .nav-link::after {
+      content: ''; position: absolute; bottom: -3px; left: 0;
+      width: 0; height: 1px; background: #14B8A6;
+      transition: width 0.3s ease;
+    }
+    .nav-link.active::after { width: 100%; }
+
+    .mobile-overlay {
+      opacity: 0; pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+    .mobile-overlay.open { opacity: 1; pointer-events: all; }
+
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-track { background: #101826; }
+    ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.08); border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.14); }
+  </style>
+</head>
+<body>
+
+  <!-- Logo assets: logo-full-light.png (light navy->light gray, teal kept) for this dark-bg site;
+       logo-full.png (original dark navy) is for light-background contexts only (email signature, print);
+       logo.png is the favicon — has its own fixed navy backing so it works in both light and dark browser tabs. -->
+  <!-- ===== NAVIGATION ===== -->
+  <nav id="nav" class="fixed top-0 left-0 right-0 z-40 transition-all duration-400">
+    <div class="max-w-6xl mx-auto px-6 h-[60px] flex items-center justify-between">
+      <a href="#hero" class="flex items-center cursor-pointer">
+        <img src="logo-full-light.png" alt="MD Agency Logo" class="h-11 w-auto object-contain">
+      </a>
+
+      <div class="hidden md:flex items-center gap-7">
+        <a href="#ueber" class="nav-link text-[13px] text-white/45 hover:text-white/80 transition-colors" data-section="ueber">Über mich</a>
+        <a href="#leistungen" class="nav-link text-[13px] text-white/45 hover:text-white/80 transition-colors" data-section="leistungen">Leistungen</a>
+        <a href="#konzept" class="nav-link text-[13px] text-white/45 hover:text-white/80 transition-colors" data-section="konzept">Konzept</a>
+        <a href="#ablauf" class="nav-link text-[13px] text-white/45 hover:text-white/80 transition-colors" data-section="ablauf">Ablauf</a>
+        <a href="#kontakt" class="btn-primary !py-2 !px-5 !text-[13px]">Kontakt</a>
+      </div>
+
+      <button id="menuBtn" class="md:hidden text-white/60 p-1.5" aria-label="Menü">
+        <i data-lucide="menu" class="w-5 h-5" id="menuIcon"></i>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Mobile Menu -->
+  <div id="mobileMenu" class="mobile-overlay fixed inset-0 z-30 bg-base flex flex-col items-center justify-center gap-7">
+    <a href="#ueber" class="mobile-link font-sans font-semibold text-2xl text-white/70 hover:text-white transition-colors">Über mich</a>
+    <a href="#leistungen" class="mobile-link font-sans font-semibold text-2xl text-white/70 hover:text-white transition-colors">Leistungen</a>
+    <a href="#konzept" class="mobile-link font-sans font-semibold text-2xl text-white/70 hover:text-white transition-colors">Konzept</a>
+    <a href="#ablauf" class="mobile-link font-sans font-semibold text-2xl text-white/70 hover:text-white transition-colors">Ablauf</a>
+    <a href="#kontakt" class="mobile-link btn-primary mt-4">Kontakt aufnehmen</a>
+  </div>
+
+  <!-- ===== MAIN ===== -->
+  <main class="relative z-10">
+
+    <!-- HERO -->
+    <section id="hero" class="min-h-screen flex flex-col items-center justify-center px-6 pt-20 pb-24 text-center">
+      <div class="max-w-3xl mx-auto">
+        <p class="reveal label mb-6">Deutschlandweit tätig</p>
+
+        <h1 class="reveal font-sans font-semibold text-[2.5rem] sm:text-5xl md:text-[3.5rem] lg:text-[4rem] leading-[1.1] tracking-tight text-white/90 mb-7" style="transition-delay:80ms">
+          KI-Systeme und moderne Websites<br>
+          <span class="text-white/50">für lokale Unternehmen</span>
+        </h1>
+
+        <p class="reveal text-[15px] font-light text-white/35 max-w-xl mx-auto leading-[1.7] mb-10" style="transition-delay:160ms">
+          Wir entwickeln maßgeschneiderte Automatisierungslösungen und professionelle Webpräsenzen — damit Ihr Unternehmen effizienter arbeitet und online besser gefunden wird.
+        </p>
+
+        <div class="reveal flex flex-col sm:flex-row items-center justify-center gap-3.5" style="transition-delay:240ms">
+          <a href="javascript:void(0)" class="btn-primary" data-cal-link="mdagency/kostenloses-erstgesprach" data-cal-namespace="kostenloses-erstgesprach" data-cal-config='{"layout":"month_view"}'>
+            Kostenloses Gespräch vereinbaren
+            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </a>
+          <a href="#konzept" class="btn-ghost">Konzept ansehen</a>
+        </div>
+
+        <div class="reveal flex flex-wrap items-center justify-center gap-x-6 gap-y-2 mt-8" style="transition-delay:300ms">
+          <span class="flex items-center gap-1.5 text-[12px] text-white/30">
+            <i data-lucide="shield-check" class="w-3.5 h-3.5 text-accent/60"></i>
+            DSGVO-konform
+          </span>
+          <span class="flex items-center gap-1.5 text-[12px] text-white/30">
+            <i data-lucide="circle-check" class="w-3.5 h-3.5 text-accent/60"></i>
+            Unverbindliches Erstgespräch
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ÜBER MICH -->
+    <section id="ueber" class="py-24 md:py-32 px-6">
+      <div class="max-w-3xl mx-auto">
+        <p class="reveal label mb-5 text-center">Über mich</p>
+        <h2 class="reveal font-sans font-semibold text-3xl md:text-[2.6rem] leading-[1.15] tracking-tight text-white/85 mb-10 text-center" style="transition-delay:80ms">Angewandte KI trifft Praxis.</h2>
+
+        <div class="space-y-5 text-[16px] font-light text-white/35 leading-[1.8]">
+          <p class="reveal" style="transition-delay:160ms">
+            Ich bin Melih, Gründer der MD Agency. Mein Hintergrund liegt in Angewandter Künstlicher Intelligenz, mit Fokus auf praxisnahe Automatisierung für lokale Unternehmen. Was mich antreibt: Die meisten lokalen Betriebe wissen, dass sie digital aufholen müssen — aber niemand nimmt sich die Zeit, es vernünftig umzusetzen.
+          </p>
+          <p class="reveal" style="transition-delay:240ms">
+            Bei MD Agency verbinde ich Webdesign, Automatisierung und KI zu einem Ganzen. Nicht als technologische Spielerei, sondern als praxisnahe Lösung für echte Probleme: Terminplanung, die nicht von Hand laufen muss. Kundenanfragen, die nicht unbeantwortet bleiben. Verwaltungsaufgaben, die sich nicht aufhängen.
+          </p>
+        </div>
+
+        <!-- Key facts -->
+        <div class="reveal grid grid-cols-1 sm:grid-cols-3 gap-8 mt-12 pt-10 border-t border-white/[0.05] text-center sm:text-left" style="transition-delay:340ms">
+          <div>
+            <div class="text-xs text-white/20 uppercase tracking-wider mb-1">Spezialisierung</div>
+            <div class="text-sm text-white/60">Angewandte KI & Automatisierung</div>
+          </div>
+          <div>
+            <div class="text-xs text-white/20 uppercase tracking-wider mb-1">KI-System</div>
+            <div class="text-sm text-white/60">24/7 im Einsatz</div>
+          </div>
+          <div>
+            <div class="text-xs text-white/20 uppercase tracking-wider mb-1">Standort</div>
+            <div class="text-sm text-white/60">Halle (Saale)</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- LEISTUNGEN -->
+    <section id="leistungen" class="py-24 md:py-32 px-6">
+      <div class="max-w-6xl mx-auto">
+        <div class="max-w-2xl mb-14 md:mb-20">
+          <p class="reveal label mb-5">Leistungen</p>
+          <h2 class="reveal font-sans font-semibold text-3xl md:text-[2.6rem] leading-[1.15] tracking-tight text-white/85" style="transition-delay:80ms">Was wir tun.</h2>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+
+          <div class="reveal card p-7" style="transition-delay:100ms">
+            <i data-lucide="monitor" class="w-5 h-5 text-accent-muted mb-5" stroke-width="1.5"></i>
+            <h3 class="text-[15px] font-medium text-white/80 mb-2.5">Website Design & Entwicklung</h3>
+            <p class="text-[13.5px] font-light text-white/30 leading-[1.65]">Professionelle Websites, die Vertrauen aufbauen und Besucher in Kunden verwandeln. Responsiv, schnell, barrierearm — und so gestaltet, dass KI-Systeme nahtlos integriert werden können.</p>
+          </div>
+
+          <div class="reveal card p-7" style="transition-delay:180ms">
+            <i data-lucide="calendar-check" class="w-5 h-5 text-accent-muted mb-5" stroke-width="1.5"></i>
+            <h3 class="text-[15px] font-medium text-white/80 mb-2.5">KI-Terminbuchung</h3>
+            <p class="text-[13.5px] font-light text-white/30 leading-[1.65]">Ein KI-Assistent nimmt Terminanfragen entgegen, schlägt passende Zeitfenster vor und bucht eigenständig ein — rund um die Uhr, ohne dass Ihr Team eingreifen muss.</p>
+          </div>
+
+          <div class="reveal card p-7" style="transition-delay:260ms">
+            <i data-lucide="messages-square" class="w-5 h-5 text-accent-muted mb-5" stroke-width="1.5"></i>
+            <h3 class="text-[15px] font-medium text-white/80 mb-2.5">Automatisierte Kundenkommunikation</h3>
+            <p class="text-[13.5px] font-light text-white/30 leading-[1.65]">Chat- und sprachbasierte KI beantwortet häufige Fragen, sendet Erinnerungen und führt Nachfassaktionen durch — über Ihre Website, WhatsApp oder Telefon.</p>
+          </div>
+
+          <div class="md:col-span-2 lg:col-span-3 flex flex-col sm:flex-row justify-center gap-5">
+            <div class="reveal card p-7 sm:max-w-[368px] sm:w-full" style="transition-delay:340ms">
+              <i data-lucide="globe" class="w-5 h-5 text-accent-muted mb-5" stroke-width="1.5"></i>
+              <h3 class="text-[15px] font-medium text-white/80 mb-2.5">SEO & Online-Sichtbarkeit</h3>
+              <p class="text-[13.5px] font-light text-white/30 leading-[1.65]">Technische und inhaltliche Optimierung für lokale Suchanfragen, damit potenzielle Kunden Sie finden — bevor sie die Konkurrenz finden.</p>
+            </div>
+
+            <div class="reveal card p-7 sm:max-w-[368px] sm:w-full" style="transition-delay:420ms">
+              <i data-lucide="workflow" class="w-5 h-5 text-accent-muted mb-5" stroke-width="1.5"></i>
+              <h3 class="text-[15px] font-medium text-white/80 mb-2.5">Workflow-Automatisierung</h3>
+              <p class="text-[13.5px] font-light text-white/30 leading-[1.65]">Wiederkehrende Verwaltungsaufgaben — Dateneingabe, Weiterleitungen, Berichte — werden automatisiert, sodass Ihre Mitarbeiter sich auf das Wesentliche konzentrieren können.</p>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- KONZEPT-SHOWCASE -->
+    <section id="konzept" class="py-24 md:py-32 px-6">
+      <div class="max-w-6xl mx-auto">
+        <div class="max-w-2xl mb-14 md:mb-20">
+          <p class="reveal label mb-5">Beispielkonzept</p>
+          <h2 class="reveal font-sans font-semibold text-3xl md:text-[2.6rem] leading-[1.15] tracking-tight text-white/85" style="transition-delay:80ms">Zahnarztpraxis</h2>
+          <p class="reveal text-[15px] font-light text-white/30 leading-[1.7] mt-4" style="transition-delay:160ms">
+            Eine anonymisierte Darstellung, wie eine moderne Website und ein digitaler KI-Assistent zusammenwirken — er beantwortet allgemeine Fragen, informiert über Leistungen und übernimmt bei Bedarf auch die Terminplanung.
+          </p>
+        </div>
+
+        <!-- Browser Mockup -->
+        <div class="reveal max-w-3xl mx-auto mb-14" style="transition-delay:200ms">
+          <div class="browser">
+            <div class="browser-bar">
+              <div class="browser-dot" style="background:#FF5F57"></div>
+              <div class="browser-dot" style="background:#FEBC2E"></div>
+              <div class="browser-dot" style="background:#28C840"></div>
+              <div class="browser-url">zahnarztpraxis-musterstadt.de</div>
+            </div>
+            <div class="p-5 sm:p-7 relative" style="min-height:295px">
+              <div class="flex items-center justify-between mb-6 pb-3 border-b border-white/[0.05]">
+                <div class="flex items-center gap-2.5">
+                  <div class="w-7 h-7 rounded-lg bg-accent/15 flex items-center justify-center">
+                    <i data-lucide="heart-pulse" class="w-3.5 h-3.5 text-accent/70"></i>
+                  </div>
+                  <span class="text-xs font-medium text-white/60">Praxis Dr. Muster</span>
+                </div>
+                <div class="hidden sm:flex items-center gap-5 text-[11px] text-white/20">
+                  <span>Leistungen</span>
+                  <span>Team</span>
+                  <span>Kontakt</span>
+                </div>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                <div>
+                  <div class="text-base font-medium text-white/70 mb-1.5 leading-snug">Ihre Zahngesundheit in besten Händen.</div>
+                  <div class="text-[11px] text-white/20 leading-relaxed mb-4">Prophylaxe, Ästhetik und implantologische Versorgung aus einer Hand.</div>
+                  <div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-accent/80 text-white text-[11px] font-medium">
+                    <i data-lucide="calendar" class="w-3 h-3"></i>
+                    Termin vereinbaren
+                  </div>
+                </div>
+                <div class="hidden sm:block">
+                  <div class="h-28 rounded-lg bg-white/[0.02] border border-white/[0.04] flex items-center justify-center text-[11px] text-white/15">Praxisbild</div>
+                </div>
+              </div>
+
+              <!-- Chat widget (live demo — try it) -->
+              <div class="absolute bottom-3 right-3 sm:bottom-5 sm:right-5 chat" style="width:250px">
+                <div class="bg-accent/15 border-b border-accent/15 px-3 py-2.5 flex items-center gap-2">
+                  <div class="w-6 h-6 rounded-full bg-accent/20 flex items-center justify-center">
+                    <i data-lucide="bot" class="w-3 h-3 text-accent/80"></i>
+                  </div>
+                  <div>
+                    <div class="text-[11px] font-medium text-white/80">Digitaler Assistent</div>
+                    <div class="text-[9px] text-accent/60 flex items-center gap-1"><span class="w-1 h-1 rounded-full bg-emerald-400/80"></span>Live-Demo — testen Sie es</div>
+                  </div>
+                </div>
+                <div id="demoChatMessages" class="px-3 py-2.5 space-y-2 overflow-y-auto" style="max-height:170px">
+                  <div class="bg-white/[0.04] rounded-lg rounded-tl-sm px-2.5 py-1.5">
+                    <p class="text-[10.5px] text-white/45 leading-relaxed">Guten Tag! Fragen Sie mich gerne etwas — z. B. zu unseren Leistungen, den Öffnungszeiten oder einem Termin.</p>
+                  </div>
+                </div>
+                <div class="px-3 pb-2.5 pt-1">
+                  <div class="flex items-center gap-1.5 bg-white/[0.03] border border-white/[0.05] rounded-md px-2.5 py-1.5 focus-within:border-accent/40 transition-colors">
+                    <input id="demoChatInput" type="text" placeholder="Nachricht eingeben…" maxlength="140" class="bg-transparent text-[11px] text-white/70 placeholder-white/20 flex-1 outline-none min-w-0">
+                    <button id="demoChatSend" type="button" aria-label="Senden" class="text-accent/50 hover:text-accent transition-colors flex-shrink-0">
+                      <i data-lucide="send" class="w-3 h-3 pointer-events-none"></i>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Flow -->
+        <div class="reveal max-w-3xl mx-auto" style="transition-delay:300ms">
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-center">
+            <div class="text-center px-5 py-3">
+              <div class="text-accent/70 text-xs font-medium mb-1">01</div>
+              <div class="text-[13px] text-white/55">Besucher kommt auf die Website</div>
+            </div>
+            <div class="hidden sm:flex items-center px-1"><div class="w-8 h-px bg-white/10"></div></div>
+            <div class="sm:hidden flex justify-center py-0.5"><div class="w-px h-5 bg-white/10"></div></div>
+            <div class="text-center px-5 py-3">
+              <div class="text-accent/70 text-xs font-medium mb-1">02</div>
+              <div class="text-[13px] text-white/55">KI-Assistent beantwortet die Anfrage</div>
+            </div>
+            <div class="hidden sm:flex items-center px-1"><div class="w-8 h-px bg-white/10"></div></div>
+            <div class="sm:hidden flex justify-center py-0.5"><div class="w-px h-5 bg-white/10"></div></div>
+            <div class="text-center px-5 py-3">
+              <div class="text-accent/70 text-xs font-medium mb-1">03</div>
+              <div class="text-[13px] text-white/55">Frage geklärt — oder Termin gebucht</div>
+            </div>
+            <div class="hidden sm:flex items-center px-1"><div class="w-8 h-px bg-white/10"></div></div>
+            <div class="sm:hidden flex justify-center py-0.5"><div class="w-px h-5 bg-white/10"></div></div>
+            <div class="text-center px-5 py-3">
+              <div class="text-accent/70 text-xs font-medium mb-1">04</div>
+              <div class="text-[13px] text-white/55">Rückmeldung wird automatisch verschickt</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABLAUF -->
+    <section id="ablauf" class="py-20 md:py-28 px-6">
+      <div class="max-w-6xl mx-auto">
+        <div class="max-w-2xl mb-12 md:mb-16">
+          <p class="reveal label mb-5">Ablauf</p>
+          <h2 class="reveal font-sans font-semibold text-3xl md:text-[2.6rem] leading-[1.15] tracking-tight text-white/85" style="transition-delay:80ms">Drei Schritte.</h2>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <div class="reveal card p-8 text-center" style="transition-delay:100ms">
+            <div class="w-11 h-11 rounded-xl bg-accent/10 border border-accent/20 flex items-center justify-center mx-auto mb-5">
+              <i data-lucide="search" class="w-5 h-5 text-accent/70" stroke-width="1.5"></i>
+            </div>
+            <div class="text-[11px] text-accent/60 uppercase tracking-wider mb-2.5">Schritt 01</div>
+            <h3 class="text-[15px] font-medium text-white/75 mb-2.5">Analyse</h3>
+            <p class="text-[13.5px] font-light text-white/30 leading-[1.65]">Wir besprechen Ihre Abläufe, identifizieren Wiederholungen und Engpässe und definieren gemeinsam, wo Automatisierung den größten Nutzen bringt.</p>
+          </div>
+
+          <div class="reveal card p-8 text-center" style="transition-delay:220ms">
+            <div class="w-11 h-11 rounded-xl bg-accent/10 border border-accent/20 flex items-center justify-center mx-auto mb-5">
+              <i data-lucide="code-2" class="w-5 h-5 text-accent/70" stroke-width="1.5"></i>
+            </div>
+            <div class="text-[11px] text-accent/60 uppercase tracking-wider mb-2.5">Schritt 02</div>
+            <h3 class="text-[15px] font-medium text-white/75 mb-2.5">Umsetzung</h3>
+            <p class="text-[13.5px] font-light text-white/30 leading-[1.65]">Design, Entwicklung und Integration werden projektbasiert umgesetzt. Sie erhalten Zwischenstände und können jederzeit Feedback geben.</p>
+          </div>
+
+          <div class="reveal card p-8 text-center" style="transition-delay:340ms">
+            <div class="w-11 h-11 rounded-xl bg-accent/10 border border-accent/20 flex items-center justify-center mx-auto mb-5">
+              <i data-lucide="refresh-cw" class="w-5 h-5 text-accent/70" stroke-width="1.5"></i>
+            </div>
+            <div class="text-[11px] text-accent/60 uppercase tracking-wider mb-2.5">Schritt 03</div>
+            <h3 class="text-[15px] font-medium text-white/75 mb-2.5">Laufende Betreuung</h3>
+            <p class="text-[13.5px] font-light text-white/30 leading-[1.65]">Nach dem Launch überwachen wir die Systeme, passen Antworten und Prozesse an und stehen für Rückfragen zur Verfügung.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- KONTAKT -->
+    <section id="kontakt" class="py-24 md:py-32 px-6">
+      <div class="max-w-xl mx-auto text-center">
+        <p class="reveal label mb-5">Kontakt</p>
+        <h2 class="reveal font-sans font-semibold text-3xl md:text-[2.6rem] leading-[1.15] tracking-tight text-white/85 mb-5" style="transition-delay:80ms">Sprechen wir.</h2>
+        <p class="reveal text-[15px] font-light text-white/30 leading-[1.7] mb-10" style="transition-delay:160ms">
+          Ob Sie neugierig sind oder konkrete Anforderungen haben — das erste Gespräch ist kostenlos und unverbindlich. Kein Vertrag, keine Verpflichtung — wir hören uns einfach an, was Sie brauchen.
+        </p>
+
+        <div class="reveal mb-4" style="transition-delay:240ms">
+          <a href="javascript:void(0)" class="btn-primary" data-cal-link="mdagency/kostenloses-erstgesprach" data-cal-namespace="kostenloses-erstgesprach" data-cal-config='{"layout":"month_view"}'>
+            Kostenloses Gespräch vereinbaren
+            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </a>
+        </div>
+        <p class="reveal text-[12px] text-white/20 mb-12" style="transition-delay:280ms">30 Minuten, unverbindlich — Sie entscheiden danach, ob es weitergeht.</p>
+
+        <div class="reveal space-y-3 text-[13px]" style="transition-delay:320ms">
+          <a href="mailto:melihmdagency@gmail.com" class="flex items-center justify-center gap-2 text-white/25 hover:text-white/45 transition-colors">
+            <i data-lucide="mail" class="w-4 h-4"></i>
+            melihmdagency@gmail.com
+          </a>
+          <div class="flex items-center justify-center gap-2 text-white/25">
+            <i data-lucide="map-pin" class="w-4 h-4"></i>
+            Halle (Saale) — deutschlandweit tätig
+          </div>
+          <div class="flex items-center justify-center gap-2 text-white/25">
+            <i data-lucide="clock" class="w-4 h-4"></i>
+            Erreichbarkeit: Mo–Fr, 9–18 Uhr
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="relative z-10 border-t border-white/[0.04] py-8 px-6">
+    <div class="max-w-6xl mx-auto flex flex-col items-center gap-5 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+      <a href="#hero" class="flex items-center cursor-pointer">
+        <img src="logo-full-light.png" alt="MD Agency Logo" class="h-[34px] w-auto object-contain opacity-50">
+      </a>
+
+      <div class="flex items-center gap-5 text-[12px] text-white/30">
+        <a href="#kontakt" class="hover:text-white/50 transition-colors">Kontakt</a>
+        <a href="impressum.html" class="hover:text-white/50 transition-colors">Impressum</a>
+        <a href="datenschutz.html" class="hover:text-white/50 transition-colors">Datenschutz</a>
+      </div>
+
+      <div class="flex items-center gap-4">
+        <span class="flex items-center gap-1.5 text-[11px] text-white/20">
+          <i data-lucide="shield-check" class="w-3.5 h-3.5 text-accent/50"></i>
+          DSGVO-konform
+        </span>
+        <span class="text-[11px] text-white/15">&copy; <span id="year"></span> MD Agency</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ===== JAVASCRIPT ===== -->
+  <script>
+    lucide.createIcons();
+
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    const nav = document.getElementById('nav');
+    window.addEventListener('scroll', () => {
+      if (window.scrollY > 60) {
+        nav.style.background = 'rgba(16, 24, 38, 0.88)';
+        nav.style.backdropFilter = 'blur(14px)';
+        nav.style.borderBottom = '1px solid rgba(255,255,255,0.04)';
+      } else {
+        nav.style.background = 'transparent';
+        nav.style.backdropFilter = 'none';
+        nav.style.borderBottom = '1px solid transparent';
+      }
+    });
+
+    const sections = document.querySelectorAll('section[id]');
+    const navLinks = document.querySelectorAll('.nav-link[data-section]');
+    const navObs = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          navLinks.forEach(l => l.classList.toggle('active', l.dataset.section === e.target.id));
+        }
+      });
+    }, { rootMargin: '-25% 0px -65% 0px' });
+    sections.forEach(s => navObs.observe(s));
+
+    const menuBtn = document.getElementById('menuBtn');
+    const mobileMenu = document.getElementById('mobileMenu');
+    const menuIcon = document.getElementById('menuIcon');
+    let open = false;
+
+    menuBtn.addEventListener('click', () => {
+      open = !open;
+      mobileMenu.classList.toggle('open', open);
+      menuIcon.setAttribute('data-lucide', open ? 'x' : 'menu');
+      lucide.createIcons();
+      document.body.style.overflow = open ? 'hidden' : '';
+    });
+
+    document.querySelectorAll('.mobile-link').forEach(l => {
+      l.addEventListener('click', () => {
+        open = false;
+        mobileMenu.classList.remove('open');
+        menuIcon.setAttribute('data-lucide', 'menu');
+        lucide.createIcons();
+        document.body.style.overflow = '';
+      });
+    });
+
+    // Live chat demo (Konzept section) — keyword-based canned replies
+    const demoChatMessages = document.getElementById('demoChatMessages');
+    const demoChatInput = document.getElementById('demoChatInput');
+    const demoChatSend = document.getElementById('demoChatSend');
+
+    function addDemoMessage(text, fromUser) {
+      const bubble = document.createElement('div');
+      bubble.className = fromUser
+        ? 'bg-accent/10 rounded-lg rounded-tr-sm px-2.5 py-1.5 ml-6'
+        : 'bg-white/[0.04] rounded-lg rounded-tl-sm px-2.5 py-1.5';
+      const p = document.createElement('p');
+      p.className = fromUser ? 'text-[10.5px] text-white/55 leading-relaxed' : 'text-[10.5px] text-white/45 leading-relaxed';
+      p.textContent = text;
+      bubble.appendChild(p);
+      demoChatMessages.appendChild(bubble);
+      demoChatMessages.scrollTop = demoChatMessages.scrollHeight;
+    }
+
+    function demoBotReply(input) {
+      const msg = input.toLowerCase();
+      if (msg.includes('leistung') || msg.includes('angebot') || msg.includes('service')) {
+        return 'Wir bieten Prophylaxe, Ästhetik und Implantologie an. Möchten Sie mehr zu einer Leistung erfahren oder direkt einen Termin?';
+      }
+      if (msg.includes('öffnungszeit') || msg.includes('offen')) {
+        return 'Wir sind Mo–Fr von 8–18 Uhr für Sie da, samstags nach Vereinbarung.';
+      }
+      if (msg.includes('preis') || msg.includes('kosten')) {
+        return 'Das hängt von der Behandlung ab — eine Prophylaxe startet bei 89 €. Soll ich Ihnen ein Angebot zusammenstellen?';
+      }
+      if (msg.includes('termin') || msg.includes('buchen')) {
+        return 'Gerne! Nächster freier Termin: Di., 14. Jan., 09:30 Uhr. Soll ich diesen für Sie reservieren?';
+      }
+      if (msg.includes('hallo') || msg.includes('hi') || msg.includes('guten tag')) {
+        return 'Hallo! Wie kann ich Ihnen weiterhelfen — zu unseren Leistungen, den Öffnungszeiten oder einem Termin?';
+      }
+      return 'Danke für Ihre Nachricht! In der echten Version beantwortet der Assistent das direkt, leitet komplexere Anfragen weiter oder bucht bei Bedarf automatisch einen passenden Termin.';
+    }
+
+    if (demoChatSend && demoChatInput) {
+      const handleDemoChatSend = () => {
+        const value = demoChatInput.value.trim();
+        if (!value) return;
+        addDemoMessage(value, true);
+        demoChatInput.value = '';
+        setTimeout(() => addDemoMessage(demoBotReply(value), false), 500);
+      };
+      demoChatSend.addEventListener('click', handleDemoChatSend);
+      demoChatInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') handleDemoChatSend();
+      });
+    }
+
+    const reveals = document.querySelectorAll('.reveal');
+    const revealObs = new IntersectionObserver((entries) => {
+      entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+    }, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
+    reveals.forEach(el => revealObs.observe(el));
+  </script>
+
+  <!-- Cal.com booking embed -->
+  <script type="text/javascript">
+    (function (C, A, L) { let p = function (a, ar) { a.q.push(ar); }; let d = C.document; C.Cal = C.Cal || function () { let cal = C.Cal; let ar = arguments; if (!cal.loaded) { cal.ns = {}; cal.q = cal.q || []; d.head.appendChild(d.createElement("script")).src = A; cal.loaded = true; } if (ar[0] === L) { const api = function () { p(api, arguments); }; const namespace = ar[1]; api.q = api.q || []; if(typeof namespace === "string"){cal.ns[namespace] = cal.ns[namespace] || api;p(cal.ns[namespace], ar);p(cal, ["initNamespace", namespace]);} else p(cal, ar); return;} p(cal, ar); }; })(window, "https://app.cal.com/embed/embed.js", "init");
+    Cal("init", "kostenloses-erstgesprach", {origin:"https://app.cal.com"});
+    Cal.ns["kostenloses-erstgesprach"]("ui", {
+      "styles":{"branding":{"brandColor":"#14B8A6"}},
+      "hideEventTypeDetails": false,
+      "layout": "month_view"
+    });
+  </script>
+
+</body>
+</html>
